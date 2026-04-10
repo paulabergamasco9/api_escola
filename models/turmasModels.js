@@ -1,4 +1,4 @@
-// models/alunosModel.js 
+// models/turmasModels.js 
 const pool = require('../config/db'); 
 
 // 1. GET (Listar todos)
@@ -6,6 +6,13 @@ exports.findAll = async () => {
     const text = 'SELECT id_turma, id_curso, ano_letivo, periodo FROM turmas ORDER BY id_turma'; 
     const result = await pool.query(text); 
     return result.rows;  
+};
+
+exports.findById = async (id) => {
+    const text = 'SELECT id_turma, id_curso, ano_letivo, periodo FROM turmas WHERE id_turma = $1';
+    const values = [id];
+    const result = await pool.query(text, values);
+    return result.rows[0];
 };
 
 // 2. POST (Criar novo)

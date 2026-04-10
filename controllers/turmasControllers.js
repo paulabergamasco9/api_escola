@@ -1,5 +1,6 @@
 // controllers/turmasControllers.js
-const turmasModel = require('../models/turmasModel'); 
+const turmasModel = require('../models/turmasModels'); 
+const cursosModel = require('../models/cursosModels'); 
 
 // 1. READ (GET /clientes) - Buscar todos 
 exports.getTurma = async (req, res) => { 
@@ -13,17 +14,21 @@ exports.getTurma = async (req, res) => {
 }; 
 // 2. CREATE (POST /clientes) - Criar novo 
 exports.createTurma = async (req, res) => { 
-    // Extraímos os 4 campos do corpo da requisição
-    const { id_turma, id_curso, ano_letivo, periodo } = req.body;  
+    const { id_curso, ano_letivo, periodo } = req.body;  
      
     // Validação: Todos os campos são obrigatórios para o cadastro
-    if (!id_turma || !id_curso || !ano_letivo || !periodo) { 
+    if (!id_curso || !ano_letivo || !periodo) { 
         return res.status(400).json({ error: 'Todos os campos são obrigatórios.' }); 
     } 
 
     try { 
-        // Passamos os 4 campos para o Model
-        const newTurma = await turmasModel.create(id_turma, id_curso, ano_letivo, periodo); 
+        const curso = await cursosModel.findById(id_curso);
+        if (!curso) {
+            return res.status(400).json({ error: 'Curso não encontrado.' });
+        }
+
+        // Passamos os 3 campos para o Model
+        const newTurma = await turmasModel.create(id_curso, ano_letivo, periodo); 
         res.status(201).json(newTurma);  
     } catch (err) { 
         console.error('Erro ao criar turmas:', err); 
@@ -34,16 +39,16 @@ exports.createTurma = async (req, res) => {
 // 3. UPDATE (PUT /clientes/:id) - Atualizar existente 
 exports.updateTurma = async (req, res) => { 
     const id = req.params.id; // Captura ID da URL 
-    const { id_turma, id_curso, ano_letivo, periodo } = req.body; // Captura os novos dados
+    const { id_curso, ano_letivo, periodo } = req.body; // Captura os novos dados
      
     // Validação mínima
-    if (!id_turma || !id_curso || !ano_letivo || !periodo) { 
+    if (!id_curso || !ano_letivo || !periodo) { 
         return res.status(400).json({ error: 'Todos os campos são necessários para atualização.' }); 
     } 
 
     try { 
         // Passamos o ID e os novos campos para o Model
-        const updateTurma = await turmasModel.update(id, id_turma, id_curso, ano_letivo, periodo); 
+        const updateTurma = await turmasModel.update(id, id_curso, ano_letivo, periodo); 
          
         if (!updateTurma) { 
             return res.status(404).json({ error: 'Turma não encontrada.' }); 

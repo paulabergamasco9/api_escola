@@ -1,4 +1,4 @@
-// models/alunosModel.js 
+// models/alunosModels.js 
 const pool = require('../config/db'); 
 
 // 1. GET (Listar todos)

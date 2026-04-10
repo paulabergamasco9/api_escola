@@ -1,4 +1,4 @@
-// models/alunosModel.js 
+// models/cursosModels.js 
 const pool = require('../config/db'); 
 
 // 1. GET (Listar todos)
@@ -8,10 +8,17 @@ exports.findAll = async () => {
     return result.rows;  
 };
 
+exports.findById = async (id) => {
+    const text = 'SELECT id_curso, nome_curso FROM cursos WHERE id_curso = $1';
+    const values = [id];
+    const result = await pool.query(text, values);
+    return result.rows[0];
+};
+
 // 2. POST (Criar novo)
 exports.create = async (nome_curso) => { 
     const text = `
-        INSERT INTO turmas(nome_curso) 
+        INSERT INTO cursos(nome_curso) 
         VALUES($1) 
         RETURNING *`; 
     const values = [nome_curso];  
@@ -24,7 +31,7 @@ exports.update = async (id, nome_curso) => {
     const text = `
         UPDATE cursos
         SET nome_curso = $1
-        WHERE nome_curso = $2
+        WHERE id_curso = $2
         RETURNING *`;
     const values = [nome_curso, id];
     const result = await pool.query(text, values);

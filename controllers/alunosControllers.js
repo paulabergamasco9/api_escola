@@ -1,5 +1,6 @@
 // controllers/alunosControllers.js
 const alunosModel = require('../models/alunosModels')
+const turmasModel = require('../models/turmasModels')
 
 // 1. READ (GET /clientes) - Buscar todos 
 exports.getAluno = async (req, res) => { 
@@ -13,18 +14,21 @@ exports.getAluno = async (req, res) => {
 }; 
 // 2. CREATE (POST /clientes) - Criar novo 
 exports.createAluno = async (req, res) => { 
-    // Extraímos os 4 campos do corpo da requisição
-    const { id_aluno, id_turma, nome_completo, cpf } = req.body;  
+    const { id_turma, nome_completo, cpf, data_nascimento, email } = req.body;  
      
     // Validação: Todos os campos são obrigatórios para o cadastro
-    if (! id_aluno || !id_turma || !nome_completo || !cpf  || !data_nascimento || !email ) { 
+    if (!id_turma || !nome_completo || !cpf || !data_nascimento || !email) { 
         return res.status(400).json({ error: 'Todos os campos são obrigatórios.' }); 
     } 
 
     try { 
-        // Passamos os 4 campos para o Model
-        const newAluno = await AlunosModel.create( id_aluno, id_turma, nome_completo, cpf, data_nascimento, email); 
-        res.status(201).json(newAlunos);  
+        const turma = await turmasModel.findById(id_turma);
+        if (!turma) {
+            return res.status(400).json({ error: 'Turma não encontrada.' });
+        }
+        
+        const newAluno = await alunosModel.create(id_turma, nome_completo, cpf, data_nascimento, email); 
+        res.status(201).json(newAluno);  
     } catch (err) { 
         console.error('Erro ao criar alunos:', err); 
         res.status(500).json({ error: 'Erro interno ao criar alunos' }); 
@@ -35,24 +39,28 @@ exports.createAluno = async (req, res) => {
 exports.updateAluno = async (req, res) => { 
     const id = req.params.id; // Captura ID da URL 
     const {  id_aluno, id_turma, nome_completo, cpf, data_nascimento, email } = req.body; // Captura os novos dados
-     
+    
     // Validação mínima
-    if (! id_aluno || !id_turma || !nome_completo || !cpf || !data_nascimento || !email) { 
+    if (!id_turma || !nome_completo || !cpf || !data_nascimento || !email) { 
         return res.status(400).json({ error: 'Todos os campos são necessários para atualização.' }); 
     } 
 
     try { 
+        const turma = await turmasModel.findById(id_turma);
+        if (!turma) {
+            return res.status(400).json({ error: 'Turma não encontrada.' });
+        }
         // Passamos o ID e os novos campos para o Model
-        const updateAluno = await alunossModel.update(id,  id_aluno, id_turma, nome_completo, cpf, data_nascimento, email); 
-         
+        const updateAluno = await alunosModel.update(id, id_turma, nome_completo, cpf, data_nascimento, email); 
+        
         if (!updateAluno) { 
-            return res.status(404).json({ error: 'Alunos não encontrada.' }); 
+            return res.status(404).json({ error: 'Aluno não encontrado.' }); 
         } 
 
         res.json(updateAluno);  
     } catch (err) { 
         console.error('Erro ao atualizar aluno:', err); 
-        res.status(500).json({ error: 'Erro interno ao atualizar a aluno' }); 
+        res.status(500).json({ error: 'Erro interno ao atualizar o aluno' }); 
     } 
 }; 
 

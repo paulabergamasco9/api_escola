@@ -1,16 +1,16 @@
 const express = require('express'); 
 const router = express.Router(); 
-const cursosControllerController = require('../controllers/cursosControllers'); 
+const cursosController = require('../controllers/cursosControllers'); 
 
-router.get('/', cursosController.getCursos); 
+router.get('/cursos', cursosController.getCurso); 
 
 // Cria um novo usuário (espera nome, cpf, email, telefone no body)
-router.post('/', cursosController.createCursos); 
+router.post('/cursos', cursosController.createCurso); 
 
 // Atualiza um usuário pelo ID (espera nome, cpf, email, telefone no body)
-router.put('/:id', cursosController.updateCursos); 
+router.put('/cursos/:id', cursosController.updateCurso); 
 
 // Remove um usuário pelo ID
-router.delete('/:id', cursosController.deleteProduto); 
+router.delete('/cursos/:id', cursosController.deleteCurso); 
 
 module.exports = router;
